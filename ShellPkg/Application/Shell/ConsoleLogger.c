@@ -289,10 +289,11 @@ UpdateDisplayFromHistory (
   OrigAttribute  = ConsoleInfo->OldConOut->Mode->Attribute;
 
   //
-  // Disable cursor visibility and move it to the top left corner
+  // Disable cursor visibility but don't move cursor position
   //
   ConsoleInfo->OldConOut->EnableCursor (ConsoleInfo->OldConOut, FALSE);
-  ConsoleInfo->OldConOut->SetCursorPosition (ConsoleInfo->OldConOut, 0, 0);
+  // Don't move cursor to preserve terminal position
+  // ConsoleInfo->OldConOut->SetCursorPosition (ConsoleInfo->OldConOut, 0, 0);
 
   Screen     = &ConsoleInfo->Buffer[(ConsoleInfo->ColsPerScreen + 2) * ConsoleInfo->CurrentStartRow];
   Attributes = &ConsoleInfo->Attributes[ConsoleInfo->ColsPerScreen * ConsoleInfo->CurrentStartRow];
