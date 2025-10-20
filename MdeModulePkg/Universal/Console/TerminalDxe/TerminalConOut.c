@@ -720,25 +720,10 @@ TerminalConOutClearScreen (
   IN  EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL  *This
   )
 {
-  EFI_STATUS    Status;
-  TERMINAL_DEV  *TerminalDevice;
-
-  TerminalDevice = TERMINAL_CON_OUT_DEV_FROM_THIS (This);
-
   //
-  //  control sequence for clear screen request
+  // Don't clear the screen - preserve existing terminal content
   //
-  TerminalDevice->OutputEscChar = TRUE;
-  Status                        = This->OutputString (This, mClearScreenString);
-  TerminalDevice->OutputEscChar = FALSE;
-
-  if (EFI_ERROR (Status)) {
-    return EFI_DEVICE_ERROR;
-  }
-
-  Status = This->SetCursorPosition (This, 0, 0);
-
-  return Status;
+  return EFI_SUCCESS;
 }
 
 /**
