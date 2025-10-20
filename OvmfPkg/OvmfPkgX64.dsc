@@ -689,6 +689,10 @@
 !include NetworkPkg/NetworkFixedPcds.dsc.inc
 
   gEfiShellPkgTokenSpaceGuid.PcdShellFileOperationSize|0x20000
+  #
+  # Set shell startup.nsh delay to 0 seconds (default is 5)
+  #
+  gEfiShellPkgTokenSpaceGuid.PcdShellDefaultDelay|0
 
 !if $(SMM_REQUIRE) == TRUE
   gUefiCpuPkgTokenSpaceGuid.PcdCpuSmmStackSize|0x4000
