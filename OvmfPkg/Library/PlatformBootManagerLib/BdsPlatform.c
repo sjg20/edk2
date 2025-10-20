@@ -17,6 +17,7 @@
 
 #include <Library/QemuFwCfgSimpleParserLib.h>
 #include <Library/PlatformBootManagerCommonLib.h>
+#include <Library/PerformanceLib.h>
 
 //
 // Global data
@@ -906,6 +907,8 @@ VisitAllInstancesOfProtocol (
   UINTN       Index;
   VOID        *Instance;
 
+  PERF_START (NULL, "VisitAllInstances", NULL, 0);
+
   //
   // Start to check all the PciIo to find all possible device
   //
@@ -919,6 +922,7 @@ VisitAllInstancesOfProtocol (
                         &HandleBuffer
                         );
   if (EFI_ERROR (Status)) {
+    PERF_END (NULL, "VisitAllInstances", NULL, 0);
     return Status;
   }
 
@@ -937,6 +941,7 @@ VisitAllInstancesOfProtocol (
 
   gBS->FreePool (HandleBuffer);
 
+  PERF_END (NULL, "VisitAllInstances", NULL, 0);
   return EFI_SUCCESS;
 }
 
@@ -1010,6 +1015,8 @@ DetectAndPreparePlatformPciDevicePath (
 {
   EFI_STATUS  Status;
 
+  PERF_START (Handle, "DetectPciDev", NULL, 0);
+
   Status = PciIo->Attributes (
                     PciIo,
                     EfiPciIoAttributeOperationEnable,
@@ -1034,6 +1041,7 @@ DetectAndPreparePlatformPciDevicePath (
     //
     DEBUG ((DEBUG_INFO, "Found LPC Bridge device\n"));
     PrepareLpcBridgeDevicePath (Handle);
+    PERF_END (Handle, "DetectPciDev", NULL, 0);
     return EFI_SUCCESS;
   }
 
@@ -1046,6 +1054,7 @@ DetectAndPreparePlatformPciDevicePath (
     //
     DEBUG ((DEBUG_INFO, "Found PCI 16550 SERIAL device\n"));
     PreparePciSerialDevicePath (Handle);
+    PERF_END (Handle, "DetectPciDev", NULL, 0);
     return EFI_SUCCESS;
   }
 
@@ -1058,6 +1067,7 @@ DetectAndPreparePlatformPciDevicePath (
     //
     DEBUG ((DEBUG_INFO, "Found PCI display device\n"));
     PreparePciDisplayDevicePath (Handle);
+    PERF_END (Handle, "DetectPciDev", NULL, 0);
     return EFI_SUCCESS;
   }
 
@@ -1066,15 +1076,18 @@ DetectAndPreparePlatformPciDevicePath (
   {
     DEBUG ((DEBUG_INFO, "Found virtio serial device\n"));
     PrepareVirtioSerialDevicePath (Handle);
+    PERF_END (Handle, "DetectPciDev", NULL, 0);
     return EFI_SUCCESS;
   }
 
   if ((Pci->Hdr.VendorId == 0x1af4) && (Pci->Hdr.DeviceId == 0x1052)) {
     DEBUG ((DEBUG_INFO, "Found virtio keyboard device\n"));
     PrepareVirtioKeyboardDevicePath (Handle);
+    PERF_END (Handle, "DetectPciDev", NULL, 0);
     return EFI_SUCCESS;
   }
 
+  PERF_END (Handle, "DetectPciDev", NULL, 0);
   return Status;
 }
 
@@ -1116,25 +1129,34 @@ PlatformInitializeConsole (
 {
   UINTN  Index;
 
+  PERF_START (NULL, "PlatInitConsole", NULL, 0);
+
   //
   // Do platform specific PCI Device check and add them to ConOut, ConIn,
   // ErrOut
   //
+  PERF_START (NULL, "VisitPCI", NULL, 0);
   VisitAllPciInstances (DetectAndPreparePlatformPciDevicePath);
+  PERF_END (NULL, "VisitPCI", NULL, 0);
 
+  PERF_START (NULL, "VisitVirtio", NULL, 0);
   VisitAllInstancesOfProtocol (
     &gVirtioDeviceProtocolGuid,
     DetectAndPreparePlatformVirtioDevicePath,
     NULL
     );
+  PERF_END (NULL, "VisitVirtio", NULL, 0);
 
+  PERF_START (NULL, "PrepMicrovm", NULL, 0);
   PrepareMicrovmDevicePath ();
+  PERF_END (NULL, "PrepMicrovm", NULL, 0);
 
   //
   // Have chance to connect the platform default console,
   // the platform default console is the minimum device group
   // the platform should support
   //
+  PERF_START (NULL, "UpdateConsVars", NULL, 0);
   for (Index = 0; PlatformConsole[Index].DevicePath != NULL; ++Index) {
     //
     // Update the console variable with the connect type
@@ -1163,6 +1185,9 @@ PlatformInitializeConsole (
         );
     }
   }
+  PERF_END (NULL, "UpdateConsVars", NULL, 0);
+
+  PERF_END (NULL, "PlatInitConsole", NULL, 0);
 }
 
 /**

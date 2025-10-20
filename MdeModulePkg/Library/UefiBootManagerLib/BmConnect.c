@@ -25,10 +25,13 @@ BmConnectAllDriversToAllControllers (
   EFI_HANDLE  *HandleBuffer;
   UINTN       Index;
 
+  PERF_START (NULL, "BmConnectAll", NULL, 0);
+
   do {
     //
     // Connect All EFI 1.10 drivers following EFI 1.10 algorithm
     //
+    PERF_START (NULL, "LocateHandles", NULL, 0);
     gBS->LocateHandleBuffer (
            AllHandles,
            NULL,
@@ -36,10 +39,15 @@ BmConnectAllDriversToAllControllers (
            &HandleCount,
            &HandleBuffer
            );
+    PERF_END (NULL, "LocateHandles", NULL, 0);
 
+    PERF_START (NULL, "ConnectCtrls", NULL, 0);
     for (Index = 0; Index < HandleCount; Index++) {
+      PERF_START (HandleBuffer[Index], "ConnectCtrl", NULL, 0);
       gBS->ConnectController (HandleBuffer[Index], NULL, NULL, TRUE);
+      PERF_END (HandleBuffer[Index], "ConnectCtrl", NULL, 0);
     }
+    PERF_END (NULL, "ConnectCtrls", NULL, 0);
 
     if (HandleBuffer != NULL) {
       FreePool (HandleBuffer);
@@ -51,8 +59,12 @@ BmConnectAllDriversToAllControllers (
     // If any new driver is dispatched (Status == EFI_SUCCESS) and we will try
     // the connect again.
     //
+    PERF_START (NULL, "Dispatch", NULL, 0);
     Status = gDS->Dispatch ();
+    PERF_END (NULL, "Dispatch", NULL, 0);
   } while (!EFI_ERROR (Status));
+
+  PERF_END (NULL, "BmConnectAll", NULL, 0);
 }
 
 /**

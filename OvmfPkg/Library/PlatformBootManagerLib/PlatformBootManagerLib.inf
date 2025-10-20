@@ -58,6 +58,7 @@
   XenPlatformLib
   QemuFwCfgSimpleParserLib
   PlatformBootManagerCommonLib
+  PerformanceLib
 
 [Pcd]
   gUefiOvmfPkgTokenSpaceGuid.PcdEmuVariableEvent
