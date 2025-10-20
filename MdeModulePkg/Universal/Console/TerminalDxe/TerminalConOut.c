@@ -507,27 +507,11 @@ TerminalConOutSetMode (
   }
 
   //
-  // Set the current mode
+  // Set the current mode - but don't resize terminal or clear screen
   //
   This->Mode->Mode = (INT32)ModeNumber;
 
-  This->ClearScreen (This);
-
-  TerminalDevice->OutputEscChar = TRUE;
-  Status                        = This->OutputString (This, String);
-  TerminalDevice->OutputEscChar = FALSE;
-
-  if (EFI_ERROR (Status)) {
-    return EFI_DEVICE_ERROR;
-  }
-
-  This->Mode->Mode = (INT32)ModeNumber;
-
-  Status = This->ClearScreen (This);
-  if (EFI_ERROR (Status)) {
-    return EFI_DEVICE_ERROR;
-  }
-
+  // Don't send resize or mode change escape sequences to preserve terminal state
   return EFI_SUCCESS;
 }
 
