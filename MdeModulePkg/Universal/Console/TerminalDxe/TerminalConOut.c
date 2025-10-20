@@ -812,13 +812,12 @@ TerminalConOutSetCursorPosition (
     String                                      = mSetCursorPositionString;
   }
 
+  // Don't send cursor position escape sequences to preserve terminal state
+  return EFI_SUCCESS;
+
   TerminalDevice->OutputEscChar = TRUE;
   Status                        = This->OutputString (This, String);
   TerminalDevice->OutputEscChar = FALSE;
-
-  if (EFI_ERROR (Status)) {
-    return EFI_DEVICE_ERROR;
-  }
 
   //
   //  update current cursor position
